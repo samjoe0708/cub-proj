@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Product Suggestion</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 40px;
+            background-color: #f9f9f9;
+        }
+        h1#mainHeading {
+            text-align: center;
+            font-weight: bold;
+            font-size: 28px;
+            margin-bottom: 40px;
+        }
+        .product-container {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            gap: 40px;
+            margin-bottom: 40px;
+            position: relative;
+        }
+        .product-section {
+            width: 45%;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px #ccc;
+            text-align: center;
+            position: relative;
+        }
+        /* Center and smaller width for Mahila Variant */
+        .product-section.mahila-variant {
+            width: 60%;
+            margin: 0 auto;
+        }
+        .product-section h2 {
+            font-weight: bold;
+            font-size: 22px;
+            margin-bottom: 10px;
+        }
+        /* Removed arrows as per user request */
+        .arrow-left, .arrow-right {
+            display: none;
+        }
+        .arrow-left {
+            left: -60px;
+            transform: rotate(135deg);
+        }
+        .arrow-right {
+            right: -60px;
+            transform: rotate(-45deg);
+        }
+        table {
+            margin: 0 auto;
+            border-collapse: collapse;
+            width: 100%;
+            margin-top: 10px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #e91e63;
+            color: white;
+        }
+        button.info-btn {
+            background-color: #e91e63;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            border-radius: 5px;
+            margin-top: 15px;
+        }
+        .error-message {
+            font-weight: bold;
+            color: red;
+            margin-bottom: 20px;
+        }
+        /* For male users, keep current layout */
+        .male-layout .product-container {
+            display: block;
+        }
+        .male-layout .product-section {
+            width: 100%;
+            margin-bottom: 30px;
+            box-shadow: none;
+            padding: 0;
+        }
+        .male-layout .arrow-left,
+        .male-layout .arrow-right {
+            display: none;
+        }
+        .branch-category {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 12px;
+            color: #333;
+        }
+    </style>
+    <script>
+        function toggleFeatures(tableId, buttonId) {
+            var table = document.getElementById(tableId);
+            var button = document.getElementById(buttonId);
+            if (table.style.display === "none" || table.style.display === "") {
+                table.style.display = "table";
+                button.innerText = "Hide Features";
+            } else {
+                table.style.display = "none";
+                button.innerText = "Get Info";
+            }
+        }
+    </script>
+</head>
+<body class="{% if user_gender and user_gender.lower() == 'male' %}male-layout{% endif %}">
+    <div class="branch-category">{{ branch_category }}</div>
+    {% if user_age and user_age > 60 %}
+        <h1 id="mainHeading">THE SENIOR CITIZEN ( AGE - {{ user_age }} )</h1>
+    {% else %}
+        <h1 id="mainHeading">Suggested Product</h1>
+    {% endif %}
+
+    {% if suggested_product or mahila_suggested_products %}
+    <div class="product-container">
+        {% if suggested_product %}
+        <div class="product-section">
+            <h2>SB Variant</h2>
+            <div class="arrow-left"></div>
+            <h3>{{ suggested_product }}</h3>
+            <button class="info-btn" id="toggleButton" onclick="toggleFeatures('featuresTable', 'toggleButton')">Get Info</button>
+            {% if product_features %}
+            <table id="featuresTable" style="display:none; width:60%; margin-left:auto; margin-right:auto;">
+                <thead>
+                    <tr>
+                        <th>Feature</th>
+                        <th>Details</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for feature in product_features %}
+                    <tr>
+                        <td>{{ feature['FEATURES'] }}</td>
+                        <td>{{ feature[suggested_product] }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p>No features available for this product.</p>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        {% if mahila_suggested_products %}
+        <div class="product-section mahila-variant">
+            <h2>Mahila Variant</h2>
+            <div class="arrow-right"></div>
+            {% for product in mahila_suggested_products %}
+                <h3>{{ product.upper() }}</h3>
+                {% for item in mahila_product_features %}
+                    {% if item.product == product %}
+                        <button class="info-btn" id="mahilaToggleButton{{ loop.index }}" onclick="toggleFeatures('mahilaFeaturesTable{{ loop.index }}', 'mahilaToggleButton{{ loop.index }}')">Get Info</button>
+                        {% if item.features %}
+                        <table id="mahilaFeaturesTable{{ loop.index }}" style="display:none; width:50%; margin-left:auto; margin-right:auto;">
+                            <thead>
+                                <tr>
+                                    <th>Feature</th>
+                                    <th>Details</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for feature in item.features %}
+                                <tr>
+                                    <td>{{ feature['FEATURES'] }}</td>
+                                    <td>{{ feature[item.normalized_key] if item.normalized_key in feature else feature[product] if product in feature else '' }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                        {% else %}
+                        <p>No features available for this product.</p>
+                        {% endif %}
+                    {% endif %}
+                {% endfor %}
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+    {% else %}
+    <p>No product suggestions available.</p>
+    {% endif %}
+
+    <br>
+    <p style="text-align:center;"><em>Note: The above charges are excluding GST.</em></p>
+    <p style="text-align:center;"><a href="/">Go Back to Search</a></p>
+</body>
+</html>

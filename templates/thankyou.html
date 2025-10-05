@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Thank You</title>
+</head>
+<body>
+    <h1>Thank you, {{ user_name }}!</h1>
+    <p>Your information has been submitted.</p>
+    {% if suggested_product %}
+        <h2>Suggested Product: {{ suggested_product }}</h2>
+    {% endif %}
+    {% if mahila_suggested_products %}
+        <h2>Mahila Variant Products:</h2>
+        {% for product in mahila_suggested_products %}
+            <h3>{{ product }}</h3>
+            <ul>
+                {% for feature in mahila_product_features %}
+                    {% if feature.product == product %}
+                        {% for f in feature.features %}
+                            <li><strong>{{ f['FEATURES'] }}:</strong> {{ f[product] }}</li>
+                        {% endfor %}
+                    {% endif %}
+                {% endfor %}
+            </ul>
+        {% endfor %}
+    {% endif %}
+    <br>
+    <a href="/">Go Back to Search</a>
+</body>
+</html>

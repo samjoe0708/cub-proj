@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Branch Results</title>
+    <style>
+        body {
+            background: url('https://www.cityunionbank.com/assets/images/bg.jpg') no-repeat center center fixed;
+            background-size: cover;
+            font-family: Arial, sans-serif;
+            color: #333;
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .container {
+            background-color: rgba(255, 255, 255, 0.9);
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.3);
+            text-align: center;
+            width: 400px;
+        }
+        input, select {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0 20px 0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            background-color: #e91e63;
+            color: white;
+        }
+        a {
+            color: #e91e63;
+            text-decoration: none;
+        }
+        p.error {
+            color: red;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+    {% if error %}
+        <p class="error">{{ error }}</p>
+    {% else %}
+        <div style="display: flex; justify-content: space-between; margin-bottom: 30px; position: relative;">
+            <div style="font-size: 16px; color: darkmagenta; font-weight: bold; align-self: flex-start; position: absolute; top: 0; left: 0;">
+                {{ rows[0]['BR NAME'] }}
+            </div>
+            <div style="font-size: 16px; color: darkmagenta; font-weight: bold; align-self: flex-start; position: absolute; top: 0; right: 0;">
+                Category: {{ rows[0]['CATEGORY\n(P&D)'] }}
+            </div>
+        </div>
+
+        <div style="margin-top: 80px;">
+            <h3 style="font-weight: bold; margin-bottom: 15px;">PERSONAL INFORMATION</h3>
+        </div>
+
+        <form method="POST" action="/submit_user_info">
+            <input type="text" id="user_name" name="user_name" placeholder="Name" required>
+            <input type="date" id="dob" name="dob" placeholder="Date of Birth" required>
+            <select id="gender" name="gender" required>
+                <option value="" disabled selected>Gender</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+            </select>
+            <div style="display: flex; align-items: center; gap: 5px;">
+                <input type="text" value="+91" readonly style="width: 50px; text-align: center; border: 1px solid #ccc; border-radius: 5px; padding: 10px; background-color: #f0f0f0; font-size: 16px;">
+                <input type="tel" id="mobile" name="mobile" pattern="[0-9]{5}-[0-9]{5}" placeholder="Mobile Number" required style="flex: 1;" oninput="formatMobileNumber(this)">
+            </div>
+            <script>
+                function formatMobileNumber(input) {
+                    let value = input.value.replace(/[^0-9]/g, '');
+                    if (value.length > 5) {
+                        value = value.slice(0, 5) + '-' + value.slice(5, 10);
+                    }
+                    input.value = value;
+                }
+            </script>
+            <!-- Removed email input as per request -->
+            <select id="job_type" name="job_type" required>
+                <option value="" disabled selected>Job Type</option>
+                <option value="self">Self</option>
+                <option value="salaried">Salaried</option>
+            </select>
+            <input type="number" id="revenue" name="revenue" placeholder="Revenue" required>
+
+            <input type="hidden" name="branch_code" value="{{ rows[0]['BR CODE'] }}">
+            <input type="hidden" name="branch_name" value="{{ rows[0]['BR NAME'] }}">
+
+            <button type="submit">Submit</button>
+        </form>
+    {% endif %}
+    <br>
+    <a href="/">Go Back</a>
+    </div>
+</body>
+</html>
